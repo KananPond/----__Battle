@@ -1,0 +1,12 @@
+{
+  "game": "firefight",
+  "version": "0.0.1",
+  "status": "skeleton",
+  "map": {
+    "hex_meters": 100,
+    "width": 30,
+    "height": 30
+  },
+  "rating": "glicko2",
+  "note": "骨架占位：规则、数值、赛程待实现"
+}

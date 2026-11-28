@@ -1,0 +1,21 @@
+# Go 构建产物
+/bin/
+/build/
+*.exe
+*.exe~
+*.test
+*.out
+
+# 本地对局 / 评测缓存（保留占位文件）
+/results/*
+!/results/.gitkeep
+/workspace/replays/*
+!/workspace/replays/.gitkeep
+/workspace/submission/*
+!/workspace/submission/.gitkeep
+
+# 编辑器 / 系统
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
