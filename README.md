@@ -1,3 +1,5 @@
+简体中文 | [English](README.en.md)
+
 # 社区投稿__Battle · 火力战（firefight）
 
 社区自建「AI 算法对抗大赛」的工程仓库：LLM 限时用 Go 研发 bot，bot 与 bot 在确定性营级战术兵棋中对战，赛后用 Glicko-2 出天梯图。
