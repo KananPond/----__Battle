@@ -20,7 +20,8 @@ Under a time limit (90–120 minutes recommended), an LLM writes a Go program as
 | Map | Hexes of 100 m, 30×30 (3 km × 3 km) |
 | Resolution | WEGO simultaneous turns; the bot issues orders for all units; includes command delay (C2) |
 | Order of battle | One `orbat.json` for the whole event; budget + per-category caps + mandatory elements |
-| Equipment | Real equipment data (US / China / Russia; China export models only) with tier + confidence + sources |
+| Equipment | Real equipment data (US / China / Russia, **each using its own export/FMS variants**) with tier + confidence + sources |
+| Friendly fire | Seven trigger types + warning/authorization + losses count toward the enemy's kill score |
 | Nationality | Mixed formations allowed, costing a global readiness multiplier |
 | Air | Off-map airstrikes + UAVs; ground air defense can intercept |
 | Rating | Glicko-2 ladder |
@@ -45,8 +46,13 @@ Under a time limit (90–120 minutes recommended), an LLM writes a Go program as
 | [`Dev/`](Dev/) | Design docs and implementation plan |
 | `Dev/PLAN.md` | Milestones M0–M8 |
 | `Dev/Docs/DESIGN.md` | Overall design: positioning, references, locked parameters, turn flow, combat, order of battle, rating |
-| `Dev/Docs/EQUIPMENT.md` | Equipment system: three-layer data model, latest-generation US/China/Russia equipment tables |
+| `Dev/Docs/EQUIPMENT.md` | Equipment system: three-layer data model and export-only policy (master tables under `Docs/`) |
 | `Dev/Docs/SOURCES.md` | Research sources |
+| [`Docs/`](Docs/) | **New**: export-equipment master tables + validation, friendly-fire rules |
+| `Docs/EQUIPMENT.md` | US/China/Russia export equipment master tables (platform / squad / weapon layers, confidence + sources) |
+| `Docs/EQUIPMENT-VALIDATION.md` | Data validation method and cross-check log |
+| `Docs/SOURCES.md` | Equipment and mechanics source list |
+| `Docs/FRIENDLY_FIRE.md` | Friendly-fire rules, formulas, worked example, calibration TODO |
 
 ## Quick start
 
