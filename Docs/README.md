@@ -15,6 +15,6 @@
 2. **分级不伪精确**：数值按 `高 / 中 / 低` 置信度分级，穿深/防护用区间或取整，不假装精确到 mm。
 3. **可校验**：每项至少一条来源；难以查证的用 War Thunder / World of Tanks / 《断剑》官方文档 /
    邓尼根《火力战》公开资料作为**二级依据**，并明确标注「游戏/兵棋推算」。
-4. **可回填引擎**：字段与 [Battle/internal/data](../Battle/internal/data/catalog.go) 的三层模型对齐，后续直接落库。
+4. **可回填引擎**：字段按 [Dev/Docs/EQUIPMENT.md](../Dev/Docs/EQUIPMENT.md) §1 的三层模型设计，后续与 [catalog.go](../Battle/internal/data/catalog.go) 对齐落库（当前代码仅占位待实现）。
 
 > 数值用于兵棋平衡，不构成任何现实装备性能结论。
