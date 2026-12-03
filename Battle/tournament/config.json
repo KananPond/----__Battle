@@ -1,12 +1,43 @@
 {
   "game": "firefight",
-  "version": "0.0.1",
-  "status": "skeleton",
-  "map": {
-    "hex_meters": 100,
-    "width": 30,
-    "height": 30
+  "version": "0.2.0",
+  "status": "rules-defined",
+  "rules": "../workspace/RULES.md",
+  "maps": {
+    "grid": {
+      "cols": 30,
+      "rows": 30,
+      "hex_m": 100,
+      "size_m": 3000
+    },
+    "index": "../../Dev/Maps/index.json",
+    "debug": [
+      "d01-demerthin",
+      "d02-wszemborz",
+      "d03-stolmir",
+      "d04-ulejno",
+      "d05-zasutowo"
+    ],
+    "competition": [
+      "c01-burghaun",
+      "c02-langenschwarz",
+      "c03-grossentaft",
+      "c04-hemmen",
+      "c05-oberschwarzach",
+      "c06-burgwindheim",
+      "c07-moenchsambach",
+      "c08-kappel",
+      "c09-nove-mlyny",
+      "c10-hradistko",
+      "c11-litol",
+      "c12-skorogoszcz",
+      "c13-dabrowa",
+      "c14-stobrawa",
+      "c15-borkowice"
+    ],
+    "debug_package": "../../Dev/Maps/ 下 d01–d05，打包时复制进选手包 maps/",
+    "per_match": "同一张图打两局并换边（RULES R-1.5）"
   },
   "rating": "glicko2",
-  "note": "骨架占位：规则、数值、赛程待实现"
+  "note": "规则已定型（RULES.md v1），数值待标定；20 张地图取自真实地理数据"
 }

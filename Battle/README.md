@@ -3,7 +3,7 @@
 社区自建「AI 算法对抗大赛」新一届的工程骨架。LLM 限时研发 bot（Go，stdin/stdout JSON），
 bot 与 bot 在确定性营级战术兵棋里对战，用 Glicko-2 出天梯图。
 
-> 当前仅完成目录骨架：规则、数值与引擎均待实现。
+> 当前进度：规则已定型（[workspace/RULES.md](workspace/RULES.md)，数值待标定），引擎与数值实现待做（M1–M8）。
 
 ## 核心设定（已锁定）
 
@@ -34,7 +34,7 @@ bot 与 bot 在确定性营级战术兵棋里对战，用 Glicko-2 出天梯图�
 | `internal/replay/` | 回放记录与重放 |
 | `workspace/` | 选手包（下发给每个模型） |
 | `bots/` | 各模型交卷原样代码 |
-| `tournament/` | 赛程与配置 |
+| `tournament/` | 赛程与配置（**地图集在仓库 `Dev/Maps/`**，20 张真实地形） |
 | `results/` | 成绩与天梯图输出 |
 | `tools/` | 辅助脚本 |
 | `docs/` | 设计文档与规则 |
