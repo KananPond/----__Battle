@@ -99,6 +99,17 @@ for i, m in enumerate(maps, 1):
               f"{obj} | {comps} |")
 open(os.path.join(MAPS, "CATALOG.md"), "w", encoding="utf-8").write("\n".join(md) + "\n")
 
+RT = os.path.join(ROOT, "Battle", "Maps")
+if os.path.isdir(os.path.dirname(RT)):
+    os.makedirs(RT, exist_ok=True)
+    n = 0
+    for f in os.listdir(MAPS):
+        src = os.path.join(MAPS, f)
+        if os.path.isfile(src):
+            shutil.copy2(src, os.path.join(RT, f))
+            n += 1
+    print(f"runtime mirror synced: {n} files -> Battle/Maps")
+
 print(f"index: {len(maps)} maps (debug {len(debug)}, competition {len(comp)})")
 if missing:
     print("MISSING:", missing)

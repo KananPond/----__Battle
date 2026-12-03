@@ -10,7 +10,7 @@
       "hex_m": 100,
       "size_m": 3000
     },
-    "index": "../../Dev/Maps/index.json",
+    "index": "../Maps/index.json",
     "debug": [
       "d01-demerthin",
       "d02-wszemborz",
@@ -36,7 +36,8 @@
       "c15-borkowice"
     ],
     "debug_package": "../../Dev/Maps/ 下 d01–d05，打包时复制进选手包 maps/",
-    "per_match": "同一张图打两局并换边（RULES R-1.5）"
+    "per_match": "同一张图打两局并换边（RULES R-1.5）",
+    "source": "../../Dev/Maps/index.json"
   },
   "rating": "glicko2",
   "note": "规则已定型（RULES.md v1），数值待标定；20 张地图取自真实地理数据"

@@ -34,10 +34,13 @@ bot 与 bot 在确定性营级战术兵棋里对战，用 Glicko-2 出天梯图�
 | `internal/replay/` | 回放记录与重放 |
 | `workspace/` | 选手包（下发给每个模型） |
 | `bots/` | 各模型交卷原样代码 |
-| `tournament/` | 赛程与配置（**地图集在仓库 `Dev/Maps/`**，20 张真实地形） |
+| `tournament/` | 赛程与配置 |
+| `Maps/` | **地图集运行时副本**（20 张真实地形，由 `Dev/Maps/` 同步生成，勿手改） |
 | `results/` | 成绩与天梯图输出 |
 | `tools/` | 辅助脚本 |
 | `docs/` | 设计文档与规则 |
+
+> 地图源文件在仓库 `Dev/Maps/`，`Battle/Maps/` 是供引擎与分发使用的同步副本，由 `tools/atlas_index.py` 生成。
 
 ## 本地运行（骨架）
 
