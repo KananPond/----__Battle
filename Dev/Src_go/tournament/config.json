@@ -1,8 +1,8 @@
 {
   "game": "firefight",
   "version": "0.2.0",
-  "status": "rules-defined",
-  "rules": "../workspace/RULES.md",
+  "status": "rules-draft",
+  "rules": "../../Docs/RULES.md",
   "maps": {
     "grid": {
       "cols": 30,
@@ -10,7 +10,7 @@
       "hex_m": 100,
       "size_m": 3000
     },
-    "index": "../Maps/index.json",
+    "index": "../../../Battle/Maps/index.json",
     "debug": [
       "d01-demerthin",
       "d02-wszemborz",
@@ -35,10 +35,10 @@
       "c14-stobrawa",
       "c15-borkowice"
     ],
-    "debug_package": "../../Dev/Maps/ 下 d01–d05，打包时复制进选手包 maps/",
+    "debug_package": "Dev/Maps/ 下 d01–d05，打包时复制进选手包 workspace/maps/",
     "per_match": "同一张图打两局并换边（RULES R-1.5）",
-    "source": "../../Dev/Maps/index.json"
+    "source": "../../Maps/index.json"
   },
   "rating": "glicko2",
-  "note": "规则已定型（RULES.md v1），数值待标定；20 张地图取自真实地理数据"
+  "note": "规则为 v0.2 草案（Dev/Docs/RULES.md），未冻结、数值待标定；地图 20 张取自真实地理数据，正式副本在 Battle/Maps"
 }

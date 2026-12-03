@@ -99,7 +99,7 @@ for i, m in enumerate(maps, 1):
               f"{obj} | {comps} |")
 open(os.path.join(MAPS, "CATALOG.md"), "w", encoding="utf-8").write("\n".join(md) + "\n")
 
-WS = os.path.join(ROOT, "Battle", "workspace", "maps")
+WS = os.path.join(ROOT, "Dev", "Src_go", "workspace", "maps")
 os.makedirs(WS, exist_ok=True)
 dn = 0
 for m in maps:
@@ -108,7 +108,7 @@ for m in maps:
     for ext in ("json", "svg"):
         shutil.copy2(os.path.join(MAPS, f"{m['id']}.{ext}"), os.path.join(WS, f"{m['id']}.{ext}"))
         dn += 1
-print(f"debug maps into player package: {dn} files -> Battle/workspace/maps")
+print(f"debug maps into player package: {dn} files -> Dev/Src_go/workspace/maps")
 
 RT = os.path.join(ROOT, "Battle", "Maps")
 if os.path.isdir(os.path.dirname(RT)):

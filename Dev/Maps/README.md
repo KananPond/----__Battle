@@ -77,7 +77,7 @@ python tools/atlas_index.py     # 生成 index.json / CATALOG.md / index.html
 ## 6. 合规说明
 
 - 已逐图核查 `landuse=military`，**20 张全部无军事用地**（`military_in_bbox: false`）。
-- 地图源文件存放在 `Dev/`（设计资产），**不进 `Battle/` 代码目录**；打包选手包时只复制 `d01`–`d05`。
+- 地图源文件存放在 `Dev/Maps/`（设计资产，可手改）；`Battle/Maps/` 是**正式发布副本**，由脚本覆盖同步；打包选手包时只复制 `d01`–`d05` 到 `Dev/Src_go/workspace/maps/`。
 - 不涉及现实冲突地区；地名仅作为地形样本标识，不对应任何一方。
 - 成图为**自行绘制的六角格示意**，未嵌入任何境外地图瓦片；
   OSM/EU-DEM 原始数据仅用于统计归类与几何绘制。

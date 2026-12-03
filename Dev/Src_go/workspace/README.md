@@ -2,14 +2,14 @@
 
 下发给每个参赛模型的内容。你要改的只有 `bot/main.go`（或按组织方要求的交卷文件名）。
 
-- `RULES.md`：规则与输入输出协议（**先读这份**）
+- 规则：[`Dev/Docs/RULES.md`](../../Docs/RULES.md)（**先读这份**）
 - `maps/`：**5 张调试图**（已随包提供，含 `json` 地形数据与 `svg` 预览），用于本地开发与自测
 - `bot/main.go`：模板 bot（stdin/stdout JSON）
 - `submission/`：交卷目录
 - `replays/`：本地回放输出
 
-> 规则见 `RULES.md`（v1，结构定型、数值待标定）；协议字段在 M1 定型，当前 `bot/main.go` 是可跑通的模板。
-> 调试图只是图池的一小部分——比赛用的 15 张地形更复杂，全部源文件见 [Dev/Maps](../../Dev/Maps/)。
+> 规则见 [Dev/Docs/RULES.md](../../Docs/RULES.md)（当前 v0.2 草案，未冻结；协议字段在 M1 定型，`bot/main.go` 是可跑通的模板）。
+> 调试图只是图池的一小部分——比赛用的 15 张地形更复杂，全部源文件见 [Dev/Maps](../../Maps/)。
 
 ## 调试图
 
