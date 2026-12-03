@@ -3,7 +3,7 @@
 下发给每个参赛模型的内容。你要改的只有 `bot/main.go`（或按组织方要求的交卷文件名）。
 
 - `RULES.md`：规则与输入输出协议（**先读这份**）
-- `maps/`：**5 张调试图**（打包时从 [Dev/Maps](../../Dev/Maps/) 的 `d01`–`d05` 复制，含 json 地形数据与 svg 预览），用于本地开发与自测
+- `maps/`：**5 张调试图**（已随包提供，含 `json` 地形数据与 `svg` 预览），用于本地开发与自测
 - `bot/main.go`：模板 bot（stdin/stdout JSON）
 - `submission/`：交卷目录
 - `replays/`：本地回放输出
