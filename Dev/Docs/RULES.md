@@ -1,4 +1,4 @@
-# 火力战（firefight）· 比赛规则 v0.7（草案）
+# 火力战（firefight）· 比赛规则 v0.8（草案）
 
 > 状态：**草案，未冻结**。侦察与隐蔽、C2 命令延迟、弹药与补给、编制组装方式已定型（`R-1.4` / `R-2.7` / `R-3.5` / `R-4.6` / `R-4.7` / `R-6.1`），数值待标定。
 > **冻结版以 v1.0 发布并移入 `Battle/`**；本文件在 `Dev/` 内迭代，选手不得据此备赛。
@@ -28,6 +28,9 @@
 > [Docs/EQUIPMENT.md](../../Docs/EQUIPMENT.md) 与 `catalog.json` 的 `ammo_base` 为准，同类不同型号允许不同，
 > 表里的类别值**不得反向覆盖**型号值；R-1.3 补地图 `objectives`（`{id, hex}`）与 `State.objectives`
 > （`{id, pos, owner}`）的字段映射，明确 `owner` 属运行时状态、不写进地图文件。
+>
+> **v0.8（补错误码，不改规则语义）**：R-9.4 增 `CONCEAL_FAILED`。隐蔽失败原先借用 `INVALID_PATH`，
+> 会让 bot 误以为路径算错而去重算；现单列，并限定 `INVALID_PATH` 只表示**路径本身不成立**。
 
 ---
 
@@ -780,11 +783,16 @@ K = max(K_floor, 1 − m·M)        m ≈ 0.08，K_floor ≈ 0.6
 ### R-9.4 错误回执
 
 引擎在下一帧 `State` 的 `rejections` 中回执被拒命令，含 `order_id` 与原因码：
-`FF-BLOCKED`（友伤拦截）、`NO_LOS`、`OUT_OF_RANGE`、`INSUFFICIENT_AMMO`、`INVALID_PATH`、`STACK_FULL`、`C2_DELAYED`、`UNIT_DESTROYED`。
+`FF-BLOCKED`（友伤拦截）、`NO_LOS`、`OUT_OF_RANGE`、`INSUFFICIENT_AMMO`、`INVALID_PATH`、`STACK_FULL`、`C2_DELAYED`、`UNIT_DESTROYED`、`CONCEAL_FAILED`（隐蔽条件不满足：非步兵、开阔地、本回合移动过）。
+
+> `INVALID_PATH` 只用于**路径本身不成立**（首格不在脚下、跳格、进入不可通行地形）。隐蔽失败不是路径问题，单列 `CONCEAL_FAILED`，免得 bot 收到错误信号去重算路径。
 
 ---
 
 ## 10. 待标定清单
+
+> 下列各项在参考实现里都已有**暂定值**（可跑、可打完整一局），但尚未定稿。
+> 标定完成后会在赛前以 v1.0 公示具体数值；在此之前，任何"打出来的比分"都不代表最终平衡。
 
 1. 回合总数与 3 阶段划分；每阶段回合数。
 2. 目标点数量（当前 5）与生成权重；控制判定的持续性要求。
