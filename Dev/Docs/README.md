@@ -4,6 +4,7 @@
 
 | 文档 | 内容 |
 |---|---|
+| [RULES.md](RULES.md) | **比赛规则草案 v0.2**（未冻结，冻结后以 v1.0 移入 `Battle/`） |
 | [DESIGN.md](DESIGN.md) | 总设计：定位、参考、锁定参数、回合流程、战斗、编制、评分、技术栈、待标定 |
 | [EQUIPMENT.md](EQUIPMENT.md) | 装备体系：三层数据模型与三方外贸口径（型号总表见 [`/Docs/EQUIPMENT.md`](../../Docs/EQUIPMENT.md)） |
 | [SOURCES.md](SOURCES.md) | 规则 / 编制 / 工程来源汇总（装备与机制来源见 [`/Docs/SOURCES.md`](../../Docs/SOURCES.md)） |

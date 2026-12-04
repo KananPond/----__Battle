@@ -1,0 +1,5 @@
+.workbuddy/
+tools/.cache/
+__pycache__/
+*.pyc
+tools/_preview.png

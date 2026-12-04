@@ -1,7 +1,8 @@
 # 初始实施计划（PLAN）
 
 > 目标：从工程骨架推进到「可跑一局 → 可办一届比赛」。按里程碑推进，每步可独立验收。
-> 设计与数值见 [Docs/DESIGN.md](Docs/DESIGN.md)、装备见 [Docs/EQUIPMENT.md](Docs/EQUIPMENT.md)、出处见 [Docs/SOURCES.md](Docs/SOURCES.md)。
+> 设计与数值见 [Docs/DESIGN.md](Docs/DESIGN.md)、规则见 [Docs/RULES.md](Docs/RULES.md)、装备见 [Docs/EQUIPMENT.md](Docs/EQUIPMENT.md)、出处见 [Docs/SOURCES.md](Docs/SOURCES.md)。
+> **下文所有代码路径（`internal/`、`cmd/`、`workspace/`）均相对 [Src_go/](Src_go/)。**
 
 ## M0 工程骨架（已完成）
 

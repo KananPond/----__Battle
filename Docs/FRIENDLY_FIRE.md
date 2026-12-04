@@ -1,7 +1,7 @@
 # 友伤机制（Friendly Fire / Fratricide）
 
 > 状态：设计定稿（系数待标定）。本文是「火力战（firefight）」友伤规则的唯一权威说明，
-> 与 [Dev/Docs/DESIGN.md](../Dev/Docs/DESIGN.md) §7.1、[Battle/workspace/RULES.md](../Battle/workspace/RULES.md) 联动。
+> 与 [Dev/Docs/DESIGN.md](../Dev/Docs/DESIGN.md) §7.1、[Dev/Docs/RULES.md](../Dev/Docs/RULES.md) 联动。
 
 ## 0. 设计目标与原则
 

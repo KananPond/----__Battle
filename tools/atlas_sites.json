@@ -1,0 +1,182 @@
+[
+ {
+  "id": "d01-demerthin",
+  "tier": "debug",
+  "name": "Demerthin",
+  "region": "DE-Brandenburg",
+  "lat": 52.97283,
+  "lon": 12.29182,
+  "theme": "北德平原 · 开阔农田"
+ },
+ {
+  "id": "d02-wszemborz",
+  "tier": "debug",
+  "name": "Wszembórz",
+  "region": "PL-Wielkopolska",
+  "lat": 52.18716,
+  "lon": 17.63078,
+  "theme": "波兰平原 · 单村单路"
+ },
+ {
+  "id": "d03-stolmir",
+  "tier": "debug",
+  "name": "Štolmíř",
+  "region": "CZ-Bohemia",
+  "lat": 50.08658,
+  "lon": 14.84172,
+  "theme": "易北河低地 · 平缓"
+ },
+ {
+  "id": "d04-ulejno",
+  "tier": "debug",
+  "name": "Ulejno",
+  "region": "PL-Wielkopolska",
+  "lat": 52.25922,
+  "lon": 17.36527,
+  "theme": "波兰平原 · 田块网格"
+ },
+ {
+  "id": "d05-zasutowo",
+  "tier": "debug",
+  "name": "Zasutowo",
+  "region": "PL-Wielkopolska",
+  "lat": 52.35113,
+  "lon": 17.46697,
+  "theme": "波兰平原 · 林地斑块"
+ },
+ {
+  "id": "c01-burghaun",
+  "tier": "competition",
+  "name": "Burghaun",
+  "region": "DE-Hessen",
+  "lat": 50.6936,
+  "lon": 9.7264,
+  "theme": "河谷城镇 · 河桥争夺"
+ },
+ {
+  "id": "c02-langenschwarz",
+  "tier": "competition",
+  "name": "Langenschwarz",
+  "region": "DE-Hessen",
+  "lat": 50.71895,
+  "lon": 9.63237,
+  "theme": "丘陵农田 · 林地与村落交错"
+ },
+ {
+  "id": "c03-grossentaft",
+  "tier": "competition",
+  "name": "Großentaft",
+  "region": "DE-Hessen",
+  "lat": 50.74076,
+  "lon": 9.85942,
+  "theme": "起伏丘陵 · 制高点"
+ },
+ {
+  "id": "c04-hemmen",
+  "tier": "competition",
+  "name": "Hemmen",
+  "region": "DE-Hessen",
+  "lat": 50.62081,
+  "lon": 9.6072,
+  "theme": "谷地村落 · 河湾"
+ },
+ {
+  "id": "c05-oberschwarzach",
+  "tier": "competition",
+  "name": "Oberschwarzach",
+  "region": "DE-Franken",
+  "lat": 49.86071,
+  "lon": 10.40988,
+  "theme": "施泰格瓦尔德北缘 · 农林交错"
+ },
+ {
+  "id": "c06-burgwindheim",
+  "tier": "competition",
+  "name": "Burgwindheim",
+  "region": "DE-Franken",
+  "lat": 49.82855,
+  "lon": 10.59595,
+  "theme": "施泰格瓦尔德 · 密林"
+ },
+ {
+  "id": "c07-moenchsambach",
+  "tier": "competition",
+  "name": "Mönchsambach",
+  "region": "DE-Franken",
+  "lat": 49.81794,
+  "lon": 10.67795,
+  "theme": "林间村落 · 狭路"
+ },
+ {
+  "id": "c08-kappel",
+  "tier": "competition",
+  "name": "Kappel",
+  "region": "DE-Franken",
+  "lat": 49.82421,
+  "lon": 10.61327,
+  "theme": "丘陵梯田 · 分散农舍"
+ },
+ {
+  "id": "c09-nove-mlyny",
+  "tier": "competition",
+  "name": "Nové Mlýny",
+  "region": "CZ-Bohemia",
+  "lat": 50.15511,
+  "lon": 15.17733,
+  "theme": "易北河低地 · 水网"
+ },
+ {
+  "id": "c10-hradistko",
+  "tier": "competition",
+  "name": "Hradištko",
+  "region": "CZ-Bohemia",
+  "lat": 50.16549,
+  "lon": 14.93505,
+  "theme": "低地林带 · 长直道路"
+ },
+ {
+  "id": "c11-litol",
+  "tier": "competition",
+  "name": "Litol",
+  "region": "CZ-Bohemia",
+  "lat": 50.187,
+  "lon": 14.84962,
+  "theme": "城镇边缘 · 高密度街区"
+ },
+ {
+  "id": "c12-skorogoszcz",
+  "tier": "competition",
+  "name": "Skorogoszcz",
+  "region": "PL-Silesia",
+  "lat": 50.7603,
+  "lon": 17.68005,
+  "theme": "尼斯河渡口 · 桥头堡"
+ },
+ {
+  "id": "c13-dabrowa",
+  "tier": "competition",
+  "name": "Dąbrowa",
+  "region": "PL-Silesia",
+  "lat": 50.68328,
+  "lon": 17.7492,
+  "theme": "平原林岛 · 开阔正面"
+ },
+ {
+  "id": "c14-stobrawa",
+  "tier": "competition",
+  "name": "Stobrawa",
+  "region": "PL-Silesia",
+  "lat": 50.84946,
+  "lon": 17.62898,
+  "theme": "大片针叶林 · 近战"
+ },
+ {
+  "id": "c15-borkowice",
+  "tier": "competition",
+  "name": "Borkowice",
+  "region": "PL-Silesia",
+  "lat": 50.74276,
+  "lon": 17.7126,
+  "theme": "西里西亚 · 林地与农田相间"
+ }
+]
