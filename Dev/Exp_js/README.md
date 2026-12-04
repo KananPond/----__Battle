@@ -8,7 +8,7 @@
 
 不是玩具：`scripts/demo.js` 会真的起一个 bot 子进程，走 stdin/stdout 逐行 JSON 跑完一个来回。
 
-> 规则依据：[../Docs/RULES.md](../Docs/RULES.md) v0.6 · 协议条款 `R-9`
+> 规则依据：[../Docs/RULES.md](../Docs/RULES.md) v0.7 · 协议条款 `R-9`
 
 ## 跑起来
 
