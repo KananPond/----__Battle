@@ -1,4 +1,4 @@
-# 火力战（firefight）· 比赛规则 v0.6（草案）
+# 火力战（firefight）· 比赛规则 v0.8（草案）
 
 > 状态：**草案，未冻结**。侦察与隐蔽、C2 命令延迟、弹药与补给、编制组装方式已定型（`R-1.4` / `R-2.7` / `R-3.5` / `R-4.6` / `R-4.7` / `R-6.1`），数值待标定。
 > **冻结版以 v1.0 发布并移入 `Battle/`**；本文件在 `Dev/` 内迭代，选手不得据此备赛。
@@ -23,6 +23,14 @@
 > **v0.6**：R-2.3 重写为「三种形态 / 解体判定 / 身份与 id / 状态继承 / 弹药分配 / 计分当量 / 散兵」七节——
 > 解体按剩余人数查表（4→2×2、3→1×3、2→1×2、1→散兵），id 用派生后缀，状态继承与 `pending` 清空写死，
 > 歼灭按 `eq = 人数 ÷ 6` 记账；R-2.8 补解体超限的推挤规则；协议增 `form` / `parent`。
+>
+> **v0.7（澄清口径，不改规则）**：R-4.6 的弹药表降级为「**缺省兜底基数**」——逐型号真实值以
+> [Docs/EQUIPMENT.md](../../Docs/EQUIPMENT.md) 与 `catalog.json` 的 `ammo_base` 为准，同类不同型号允许不同，
+> 表里的类别值**不得反向覆盖**型号值；R-1.3 补地图 `objectives`（`{id, hex}`）与 `State.objectives`
+> （`{id, pos, owner}`）的字段映射，明确 `owner` 属运行时状态、不写进地图文件。
+>
+> **v0.8（补错误码，不改规则语义）**：R-9.4 增 `CONCEAL_FAILED`。隐蔽失败原先借用 `INVALID_PATH`，
+> 会让 bot 误以为路径算错而去重算；现单列，并限定 `INVALID_PATH` 只表示**路径本身不成立**。
 
 ---
 
@@ -74,6 +82,7 @@
 
 - **每张图 5 个目标点**，位置随地图定义，写在 [Dev/Maps](../Maps/) 对应 `<id>.json` 的 `objectives` 字段中，`index.json` 亦汇总一份供离线查阅。
 - 生成逻辑：按「建筑密度 × 6 + 高程归一 × 10」打分，贪心取点，保证相互间隔 ≥7 格、避开边缘 3 格。**不随机、不因对局改变。**
+- **字段映射**：地图 json 里是 `{"id": "O1", "hex": [19, 12]}`（`hex` 即 `[col, row]`），`State.objectives` 里是 `{"id": "O1", "pos": [19, 12], "owner": "neutral"}`。装载时把 `hex` 映射为 `pos`，`owner` 初始取 `neutral`。**`owner` 是运行时状态、每回合可变，不写进地图文件**——地图只描述"目标点在哪"，不描述"现在归谁"。
 - 旧版表中 O1 = Burghaun 镇、O4 = 西南高地那组坐标，只是 `c01` 这一张图的结果，**不是通则**。
 
 **控制判定**：
@@ -462,7 +471,12 @@ delay = clamp(0, 3, base + out_of_net + suppressed + shaken + mixed)
 - 某弹种归零 → 该武器不可用，回执 `INSUFFICIENT_AMMO`；单位仍可移动、隐蔽、引导、接受补给。
 - 弹药**不能在单位之间直接转移**，只能经补给源（R-4.7）。
 
-参考基数【待标定｜权威值见 [Docs/EQUIPMENT.md](../../Docs/EQUIPMENT.md)】：
+缺省兜底基数【待标定】：
+
+**这张表不是真实载弹量，只是"某型号在装备文档里查不到"时的兜底值。** 逐型号的真实值见
+[Docs/EQUIPMENT.md](../../Docs/EQUIPMENT.md)，落地在 `Dev/Exp_js/src/data/catalog.json` 的 `ammo_base`。
+**同类的不同型号真实值本来就不同**（防空车一项：Pantsir-S1 12 发、Tor-M2E 8 发、M-SHORAD 2 发导弹 + 6 发炮弹），
+不得拿本表的类别值去覆盖型号值——那等于抹掉型号差异。表里的数字只回答"没数据时先按多少算"。
 
 | 单位 | `ap` | `he` | `atgm` | `smoke` | `small_arms` |
 |---|---|---|---|---|---|
@@ -769,11 +783,16 @@ K = max(K_floor, 1 − m·M)        m ≈ 0.08，K_floor ≈ 0.6
 ### R-9.4 错误回执
 
 引擎在下一帧 `State` 的 `rejections` 中回执被拒命令，含 `order_id` 与原因码：
-`FF-BLOCKED`（友伤拦截）、`NO_LOS`、`OUT_OF_RANGE`、`INSUFFICIENT_AMMO`、`INVALID_PATH`、`STACK_FULL`、`C2_DELAYED`、`UNIT_DESTROYED`。
+`FF-BLOCKED`（友伤拦截）、`NO_LOS`、`OUT_OF_RANGE`、`INSUFFICIENT_AMMO`、`INVALID_PATH`、`STACK_FULL`、`C2_DELAYED`、`UNIT_DESTROYED`、`CONCEAL_FAILED`（隐蔽条件不满足：非步兵、开阔地、本回合移动过）。
+
+> `INVALID_PATH` 只用于**路径本身不成立**（首格不在脚下、跳格、进入不可通行地形）。隐蔽失败不是路径问题，单列 `CONCEAL_FAILED`，免得 bot 收到错误信号去重算路径。
 
 ---
 
 ## 10. 待标定清单
+
+> 下列各项在参考实现里都已有**暂定值**（可跑、可打完整一局），但尚未定稿。
+> 标定完成后会在赛前以 v1.0 公示具体数值；在此之前，任何"打出来的比分"都不代表最终平衡。
 
 1. 回合总数与 3 阶段划分；每阶段回合数。
 2. 目标点数量（当前 5）与生成权重；控制判定的持续性要求。
