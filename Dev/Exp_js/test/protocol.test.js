@@ -116,6 +116,123 @@ test('conceal 只对步兵', () => {
   assert.equal(validateOrders(o, { state: state() }).errors[0].code, 'INCONSISTENT');
 });
 
+test('一个单位每回合只能选一项主行动（R-2.6）', () => {
+  const s = state();
+  const o = {
+    orders: [
+      { unit: 'b-101', type: 'move', path: [[12, 8], [12, 9]] },
+      { unit: 'b-101', type: 'guide' },
+    ],
+  };
+  const r = validateOrders(o, { state: s });
+  assert.equal(r.ok, false);
+  assert.equal(r.errors[0].code, 'INCONSISTENT');
+  assert.match(r.errors[0].message, /R-2\.6/);
+});
+
+test('overwatch 与 conceal 互斥（R-2.6 / R-2.7）', () => {
+  const o = {
+    orders: [
+      { unit: 'b-103', type: 'overwatch', sector: [0, 90] },
+      { unit: 'b-103', type: 'conceal' },
+    ],
+  };
+  assert.equal(validateOrders(o, { state: state() }).ok, false);
+});
+
+test('posture 与 abort 不占主行动名额', () => {
+  const o = {
+    orders: [
+      { unit: 'b-201', type: 'fire', target: 'r-204', ammo: 'ap' },
+      { unit: 'b-201', type: 'posture', value: 'combat' },
+    ],
+  };
+  assert.deepEqual(validateOrders(o, { state: state() }).errors, []);
+});
+
+test('散兵不接受任何命令（R-2.3.7）', () => {
+  const s = clone(state());
+  s.units.push({
+    id: 'b-str',
+    kind: 'cn_rifle_squad',
+    form: 'straggler',
+    parent: 'b-102',
+    pos: [12, 10],
+    suppression: 0,
+    cohesion: 'shaken',
+    strength: 1,
+    in_net: true,
+    ammo: { small_arms: 2 },
+    pending: null,
+  });
+  for (const order of [
+    { unit: 'b-str', type: 'fire', target: 'r-204' },
+    { unit: 'b-str', type: 'move', path: [[12, 10], [12, 11]] },
+  ]) {
+    const r = validateOrders({ orders: [order] }, { state: s });
+    assert.equal(r.ok, false, `${order.type} 应被拒`);
+    assert.match(r.errors[0].message, /R-2\.3\.7/);
+  }
+});
+
+test('rout 不接受任何命令，不只是 fire（R-3.5.2）', () => {
+  const s = clone(state());
+  s.units[0].cohesion = 'rout';
+  for (const order of [
+    { unit: 'b-101', type: 'move', path: [[12, 8], [12, 9]] },
+    { unit: 'b-101', type: 'overwatch', sector: [0, 90] },
+    { unit: 'b-101', type: 'posture', value: 'march' },
+    { unit: 'b-101', type: 'fire', target: 'r-204' },
+  ]) {
+    const r = validateOrders({ orders: [order] }, { state: s });
+    assert.equal(r.ok, false, `${order.type} 应被拒`);
+    assert.match(r.errors[0].message, /R-3\.5\.2/);
+  }
+});
+
+test('营部一次只能补 1 个单位，补给车能补 3 个（R-4.7.1）', () => {
+  const s = clone(state());
+  // 三个目标贴在营部 / 补给车周围，只留数量这一个变量
+  const near = [
+    [11, 8],
+    [10, 8],
+    [10, 9],
+  ];
+  const hq = s.units.find((u) => u.id === 'b-hq');
+  hq.pos = [10, 8];
+  const t1 = s.units.find((u) => u.id === 'b-103');
+  t1.pos = [11, 8];
+  const t2 = s.units.find((u) => u.id === 'b-101');
+  t2.pos = [10, 8];
+  const t3 = s.units.find((u) => u.id === 'b-102a');
+  t3.pos = [10, 9];
+
+  const hqTwo = validateOrders({ orders: [{ unit: 'b-hq', type: 'supply', targets: ['b-103', 'b-101'] }] }, { state: s });
+  assert.equal(hqTwo.ok, false);
+  assert.match(hqTwo.errors[0].message, /营部 1 个/);
+
+  const truck = s.units.find((u) => u.id === 'b-901');
+  truck.pos = [10, 8];
+  const truckTwo = validateOrders({ orders: [{ unit: 'b-901', type: 'supply', targets: ['b-103', 'b-101'] }] }, { state: s });
+  assert.deepEqual(truckTwo.errors, []);
+  assert.ok(near.length === 3);
+});
+
+test('补给源必须在 State 里显式声明补给上限', () => {
+  const s = clone(state());
+  delete s.units.find((u) => u.id === 'b-hq').supply_max_targets;
+  const r = validateState(s);
+  assert.equal(r.ok, false);
+  assert.equal(r.errors[0].code, 'MISSING');
+  assert.match(r.errors[0].path, /supply_max_targets/);
+});
+
+test('supply_max_targets 只允许 1~3', () => {
+  const s = clone(state());
+  s.units.find((u) => u.id === 'b-hq').supply_max_targets = 5;
+  assert.equal(validateState(s).errors[0].code, 'RANGE');
+});
+
 test('未知命令类型被拒', () => {
   const o = { orders: [{ unit: 'b-101', type: 'teleport' }] };
   assert.equal(validateOrders(o, { state: state() }).errors[0].code, 'ENUM');

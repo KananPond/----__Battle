@@ -18,6 +18,19 @@ LC_COLOR = {"O": "#44532F", "h": "#565A36", "H": "#6B5330", "F": "#1C3526", "W":
 DEN_COLOR = {1: "#8C7B5C", 2: "#B9A47E", 3: "#E0CFA8"}
 
 
+def write_json(path, obj):
+    """原子写 JSON：先写临时文件再 replace，避免中途被杀留下截断文件。"""
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(obj, f)
+    os.replace(tmp, path)
+
+
+def read_json(path):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
 def bbox(center, km):
     lat, lon = center
     dlat = (km / 2) / 111.32
@@ -41,7 +54,7 @@ def overpass(q, tries=9):
 def fetch_osm(site):
     p = os.path.join(CACHE, "osm", site["id"] + ".json")
     if os.path.exists(p):
-        return json.load(open(p, encoding="utf-8"))
+        return read_json(p)
     B = bbox((site["lat"], site["lon"]), KM)
     bb = f"{B[0]:.5f},{B[1]:.5f},{B[2]:.5f},{B[3]:.5f}"
     q = f"""[out:json][timeout:300];
@@ -59,43 +72,56 @@ def fetch_osm(site):
 );
 out geom;"""
     d = overpass(q)
-    json.dump(d, open(p, "w", encoding="utf-8"))
+    write_json(p, d)
     time.sleep(2)
     return d
 
 
-def fetch_dem(site, B, points=None):
+def fetch_dem(site, B, points):
+    """按给定采样点取高程。
+
+    采样点必须由调用方用 hex_m 生成（六角格心）。这里刻意不提供「方格网」默认值——
+    以前那个默认分支和 classify 传入的六角点是两套坐标，谁不传 points 就会写出一份方格网
+    DEM，而缓存键只有 site id，错一次就永久缓存。
+    """
+    if points is None:
+        raise ValueError("fetch_dem 需要显式传入六角格心采样点（用 atlas_build.hex_m 生成）")
     p = os.path.join(CACHE, site["id"] + ".dem.json")
     if os.path.exists(p):
-        return json.load(open(p))["grid"]
-    if points is None:
-        points = []
-        for r in range(N):
-            for c in range(N):
-                points.append((B[0] + (B[2] - B[0]) * (r + .5) / N,
-                               B[1] + (B[3] - B[1]) * (c + .5) / N))
+        return read_json(p)["grid"]
     pts = points
     vals = []
     for i in range(0, len(pts), 100):
         chunk = pts[i:i + 100]
         locs = "|".join(f"{a:.6f},{b:.6f}" for a, b in chunk)
         url = f"https://api.opentopodata.org/v1/eudem25m?locations={urllib.parse.quote(locs)}"
+        got = None
         for k in range(4):
             try:
-                with urllib.request.urlopen(url, timeout=90) as r:
-                    d = json.loads(r.read().decode())
+                req = urllib.request.Request(url, headers={"User-Agent": UA})
+                with urllib.request.urlopen(req, timeout=90) as r:
+                    d = json.loads(r.read().decode("utf-8"))
                 if d.get("status") != "OK":
                     raise RuntimeError(d.get("status"))
-                vals.extend([x["elevation"] for x in d["results"]])
+                res = d.get("results") or []
+                if len(res) != len(chunk):
+                    raise RuntimeError(f"DEM 返回 {len(res)} 条，请求了 {len(chunk)} 条")
+                got = [x["elevation"] for x in res]
                 break
             except Exception as e:
                 print(f"    dem retry {k+1}: {e}", file=sys.stderr)
                 time.sleep(5)
-        else:
-            vals.extend([None] * len(chunk))
+        if got is None:
+            raise RuntimeError(f"DEM 采样失败：{site['id']} 第 {i // 100 + 1} 批，4 次重试均未成功")
+        vals.extend(got)
         time.sleep(1.1)
+    if len(vals) != N * N:
+        raise RuntimeError(f"DEM 点数不符：{site['id']} 收到 {len(vals)}，应为 {N * N}")
     grid = [vals[r * N:(r + 1) * N] for r in range(N)]
-    med = sorted(v for row in grid for v in row if v)[len([v for row in grid for v in row if v]) // 2]
+    known = [v for row in grid for v in row if v is not None]
+    if not known:
+        raise RuntimeError(f"DEM 全为空：{site['id']}")
+    med = sorted(known)[len(known) // 2]
     grid = [[v if v is not None else med for v in row] for row in grid]
-    json.dump({"grid": grid}, open(p, "w"))
+    write_json(p, {"grid": grid})
     return grid

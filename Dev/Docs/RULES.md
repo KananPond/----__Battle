@@ -243,7 +243,7 @@
 |---|---|---|
 | 压制值 | 0 ~ 上限【待标定】 | 累积降低命中与机动；达阈值强制转入防御姿态 |
 | 凝聚力 | `formed` → `shaken` → `rout` | `shaken` 降低命令响应；`rout` 单位脱离指挥、向后溃退 |
-| 战备乘数 `K` | 见 R-6.4 | 混编惩罚，作用于软因素（C2、命中、机动、可用率），**不碰装甲与穿深** |
+| 战备乘数 `K` | 见 R-6.3 | 混编惩罚，作用于软因素（C2、命中、机动、可用率），**不碰装甲与穿深** |
 
 ### R-2.5 姿态（非最低阶单位）
 
@@ -702,7 +702,8 @@ K = max(K_floor, 1 − m·M)        m ≈ 0.08，K_floor ≈ 0.6
      "ammo": {"small_arms": 4}, "pending": null},
     {"id": "b-901", "kind": "supply_truck", "pos": [12, 6], "suppression": 0,
      "cohesion": "formed", "in_net": true,
-     "supply": {"ap": 40, "he": 48, "atgm": 8, "smoke": 12, "small_arms": 60}}
+     "supply": {"ap": 40, "he": 48, "atgm": 8, "smoke": 12, "small_arms": 60},
+     "supply_max_targets": 3}
   ],
   "visible_enemies": [
     {"id": "r-204", "cls": "vehicle", "kind": "mbt", "pos": [15, 9],
@@ -727,6 +728,8 @@ K = max(K_floor, 1 − m·M)        m ≈ 0.08，K_floor ≈ 0.6
   `confidence` 为级别，`cls` 为粗类（`inf` / `vehicle` / `air`），`kind` 仅 `identified` 时给具体型号，`facing` 同理。
 - `terrain.cells` **首帧全量下发**（30×30 共 900 格），其后每帧只下发**变化格**（烟幕生灭、建筑损毁）。地形对双方全知（R-1.4.6）。
 - `rejections` 回执上一帧被拒的命令（R-9.4），无则空数组。
+- `supply_max_targets` 仅补给源有：营部 `1`、补给车 `3`（R-4.7.1）。**由引擎显式给出，协议层不去猜 `kind` 命名**——
+  有 `supply` 池却没有这个字段，视为引擎侧错误。
 
 ### R-9.2 bot → 引擎：`Orders`
 

@@ -1,8 +1,8 @@
-import json, math, os, sys
+import json, math, os, sys, traceback
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from atlas_core import (CACHE, N, KM, CELL, LC_COLOR, DEN_COLOR,
-                        bbox, fetch_osm, fetch_dem)
+                        bbox, fetch_osm, fetch_dem, write_json)
 
 RX, RY, SCALE = 48.0, 36.0, 0.72
 VBW, VBH = 2400, 2700
@@ -29,6 +29,23 @@ def hexpts(c, r):
     cx, cy = px(xm), py(ym)
     return [(cx - RX / 2, cy - RY), (cx + RX / 2, cy - RY), (cx + RX, cy),
             (cx + RX / 2, cy + RY), (cx - RX / 2, cy + RY), (cx - RX, cy)]
+
+
+def hex_neighbors(c, r):
+    """六个邻格，与 Dev/Exp_js/src/protocol/hex.js 的 neighbors() 逐条一致。
+
+    奇数列向北偏半格，所以奇偶两套偏移不同：奇数列的东北/东南邻在 r+1/r，
+    偶数列在 r/r-1。用 3×3 方格窗口代替会把跨列的非邻格算进来。
+    """
+    if c % 2 == 1:
+        return [(c, r + 1), (c, r - 1), (c + 1, r + 1), (c + 1, r), (c - 1, r + 1), (c - 1, r)]
+    return [(c, r + 1), (c, r - 1), (c + 1, r), (c + 1, r - 1), (c - 1, r), (c - 1, r - 1)]
+
+
+def hex_ring(c, r):
+    """自身 + 六个邻格，格式 (col, row)，按边界裁掉越界项。"""
+    return [(cc, rr) for cc, rr in [(c, r)] + hex_neighbors(c, r) if 0 <= cc < N and 0 <= rr < N]
+
 
 
 def pts_attr(p):
@@ -191,6 +208,24 @@ def classify(site, els, B):
                 proj=(KX, KY), bbox=B)
 
 
+def hex_distance(a, b):
+    """六角格距离，与 hex.js 的 distance() 同式（odd-q offset → cube）。
+
+    注意不能用 abs(dr)+abs(dc)：offset 坐标下的曼哈顿距离 7，对应的真实格距可能只有 5~6，
+    会造成「看起来间隔 7 格、实际只隔 5 格」的目标点。
+    """
+    q1, r1 = a
+    q2, r2 = b
+    rr1 = r1 - q1 // 2
+    rr2 = r2 - q2 // 2
+    s1 = -q1 - rr1
+    s2 = -q2 - rr2
+    return max(abs(q1 - q2), abs(rr1 - rr2), abs(s1 - s2))
+
+
+MIN_OBJ_GAP = 7
+
+
 def pick_objectives(T, D, E):
     cands = []
     ev = sorted(v for row in E for v in row)
@@ -207,7 +242,7 @@ def pick_objectives(T, D, E):
     out = []
 
     def far(r, c):
-        return all(abs(r - rr) + abs(c - cc) >= 7 for _, rr, cc in out)
+        return all(hex_distance((c, r), (cc, rr)) >= MIN_OBJ_GAP for _, rr, cc in out)
 
     for _, r, c in cands:
         if len(out) >= 5:
@@ -215,11 +250,15 @@ def pick_objectives(T, D, E):
         if far(r, c):
             out.append((0, r, c))
     if len(out) < 5:
-        for _, r, c in cands:
+        # 候选点不够时逐步放宽，但绝不低于下限的一半——宁可报错也不出非法图
+        for gap in range(MIN_OBJ_GAP - 1, MIN_OBJ_GAP // 2 - 1, -1):
+            for _, r, c in cands:
+                if len(out) >= 5:
+                    break
+                if all((r, c) != (rr, cc) and hex_distance((c, r), (cc, rr)) >= gap for _, rr, cc in out):
+                    out.append((0, r, c))
             if len(out) >= 5:
                 break
-            if all((r, c) != (rr, cc) for _, rr, cc in out):
-                out.append((0, r, c))
     return [(i + 1, c, r) for i, (_, r, c) in enumerate(out)]
 
 
@@ -231,11 +270,11 @@ def smooth_land(L):
             if L[r][c] not in NAT:
                 continue
             cnt = {}
-            for dr in (-1, 0, 1):
-                for dc in (-1, 0, 1):
-                    rr, cc = r + dr, c + dc
-                    if 0 <= rr < N and 0 <= cc < N and L[rr][cc] in NAT:
-                        cnt[L[rr][cc]] = cnt.get(L[rr][cc], 0) + 1
+            for cc, rr in hex_ring(c, r):
+                if L[rr][cc] in NAT:
+                    cnt[L[rr][cc]] = cnt.get(L[rr][cc], 0) + 1
+            if not cnt:
+                continue
             out[r][c] = max(cnt.items(), key=lambda x: x[1])[0]
     return out
 
@@ -254,12 +293,9 @@ def shade(E):
         row = []
         for c in range(N):
             s, n = 0.0, 0
-            for dr in (-1, 0, 1):
-                for dc in (-1, 0, 1):
-                    rr, cc = r + dr, c + dc
-                    if 0 <= rr < N and 0 <= cc < N:
-                        s += raw[rr][cc]
-                        n += 1
+            for cc, rr in hex_ring(c, r):
+                s += raw[rr][cc]
+                n += 1
             row.append(s / n)
         out.append(row)
     return out
@@ -437,8 +473,11 @@ def build(site, outdir):
     M["obj"] = pick_objectives(M["ter"], M["den"], M["elev"])
 
     svg = render(site, M)
-    p = os.path.join(outdir, site["id"] + ".svg")
-    open(p, "w", encoding="utf-8").write(svg)
+    svg_path = os.path.join(outdir, site["id"] + ".svg")
+    tmp_svg = svg_path + ".tmp"
+    with open(tmp_svg, "w", encoding="utf-8") as f:
+        f.write(svg)
+    os.replace(tmp_svg, svg_path)
 
     stats = {}
     for r in range(N):
@@ -460,10 +499,11 @@ def build(site, outdir):
         "building_density": M["den"],
         "elevation_m": [[round(v, 1) for v in row] for row in M["elev"]],
         "sources": ["OpenStreetMap contributors (ODbL)", "EU-DEM v1.1 25m via opentopodata.org"],
-        "note": "坐标供校验；地形由真实地理数据推算，六角格为推演抽象，不作导航用途。",
+        "note": ("坐标供校验；地形由真实地理数据推算，六角格为推演抽象，不作导航用途。"
+                 "terrain / landcover / building_density / elevation_m 均为 [row][col]，"
+                 "row 0 = 最南一行、col 0 = 最西一列（R-1.1：左下为 [0,0]，row 增大向北）。"),
     }
-    json.dump(cfg, open(os.path.join(outdir, site["id"] + ".json"), "w", encoding="utf-8"),
-              ensure_ascii=False, separators=(",", ":"))
+    write_json(os.path.join(outdir, site["id"] + ".json"), cfg)
     print(f"[{site['id']}] ok  {stats}  obj={M['obj']}", file=sys.stderr)
     return cfg
 
@@ -479,8 +519,12 @@ if __name__ == "__main__":
             continue
         try:
             build(s, outdir)
-        except Exception as e:
-            print(f"[{s['id']}] FAILED: {e}", file=sys.stderr)
+        except Exception:
+            print(f"[{s['id']}] FAILED", file=sys.stderr)
+            traceback.print_exc()
             fails.append(s["id"])
     if fails:
-        print("FAILED:", fails, file=sys.stderr)
+        print(f"FAILED {len(fails)}: {fails}", file=sys.stderr)
+        sys.exit(1)
+    if which:
+        print(f"built {which}", file=sys.stderr)

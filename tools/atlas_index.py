@@ -8,13 +8,25 @@ LAB = {"O": "开阔地", "h": "缓丘", "H": "高地", "F": "树林",
        "U": "建筑群", "u": "零散建筑", "W": "河流"}
 
 maps, missing = [], []
+REQUIRED = ("id", "name", "tier", "region", "theme", "center", "bbox", "objectives")
 for s in sites:
     jp = os.path.join(MAPS, s["id"] + ".json")
     sp = os.path.join(MAPS, s["id"] + ".svg")
     if not (os.path.exists(jp) and os.path.exists(sp)):
         missing.append(s["id"])
         continue
-    d = json.load(open(jp, encoding="utf-8"))
+    try:
+        d = json.load(open(jp, encoding="utf-8"))
+    except json.JSONDecodeError as e:
+        # 半截 JSON 是最容易出现的坏产物（生成时被杀），单独报出来而不是崩在 KeyError
+        print(f"BAD JSON {s['id']}: {e}", file=sys.stderr)
+        missing.append(s["id"])
+        continue
+    lack = [k for k in REQUIRED if k not in d]
+    if lack:
+        print(f"BAD SCHEMA {s['id']}: 缺 {lack}", file=sys.stderr)
+        missing.append(s["id"])
+        continue
     comp = d.get("composition", {})
     total = sum(comp.values()) or 1
     maps.append({
@@ -111,15 +123,32 @@ for m in maps:
 print(f"debug maps into player package: {dn} files -> Dev/Src_go/workspace/maps")
 
 RT = os.path.join(ROOT, "Battle", "Maps")
+# 只同步「生成物」，绝不同步 README 之类手写文档：
+# Battle/Maps/README.md 是给发布副本写的说明，与 Dev/Maps/README.md 内容本就不同，
+# 全量覆盖会把它冲成「本目录是源」这种自相矛盾的话。
+MIRROR_SUFFIXES = (".json", ".svg", ".html", ".md")
+MIRROR_SKIP = {"README.md"}
 if os.path.isdir(os.path.dirname(RT)):
     os.makedirs(RT, exist_ok=True)
+    wanted = set()
     n = 0
     for f in os.listdir(MAPS):
+        if f in MIRROR_SKIP or not f.endswith(MIRROR_SUFFIXES):
+            continue
         src = os.path.join(MAPS, f)
-        if os.path.isfile(src):
-            shutil.copy2(src, os.path.join(RT, f))
-            n += 1
+        if not os.path.isfile(src):
+            continue
+        wanted.add(f)
+        shutil.copy2(src, os.path.join(RT, f))
+        n += 1
+    # 只增不删会留下已改名/已下线的旧图，这里清掉不在本次产物里的 .json/.svg
+    for f in os.listdir(RT):
+        if f.endswith((".json", ".svg")) and f not in wanted:
+            os.remove(os.path.join(RT, f))
+            print(f"  stale removed: Battle/Maps/{f}")
     print(f"runtime mirror synced: {n} files -> Battle/Maps")
+else:
+    print(f"skip mirror: {os.path.dirname(RT)} 不存在")
 
 print(f"index: {len(maps)} maps (debug {len(debug)}, competition {len(comp)})")
 if missing:

@@ -68,6 +68,22 @@ export function sampleState() {
         pending: null,
       },
       {
+        id: 'b-103',
+        kind: 'cn_rifle_squad',
+        form: 'squad',
+        parent: null,
+        pos: [11, 8],
+        facing: 90,
+        posture: 'combat',
+        concealed: false,
+        suppression: 0,
+        cohesion: 'formed',
+        strength: 6,
+        in_net: true,
+        ammo: { small_arms: 12, atgm: 1 },
+        pending: null,
+      },
+      {
         id: 'b-201',
         kind: 'cn_vt4',
         pos: [14, 8],
@@ -89,6 +105,7 @@ export function sampleState() {
         cohesion: 'formed',
         in_net: true,
         supply: { ap: 40, he: 48, atgm: 8, smoke: 12, small_arms: 60 },
+        supply_max_targets: 3,
       },
       {
         id: 'b-801',
@@ -109,6 +126,7 @@ export function sampleState() {
         cohesion: 'formed',
         in_net: true,
         supply: { ap: 20, he: 24, atgm: 4, smoke: 6, small_arms: 30 },
+        supply_max_targets: 1,
       },
     ]),
     visible_enemies: [
@@ -155,7 +173,7 @@ export function sampleOrders() {
     orders: [
       { id: 'o-1', unit: 'b-101', type: 'move', path: [[12, 8], [12, 9], [12, 10]] },
       { id: 'o-2', unit: 'b-201', type: 'fire', target: 'r-204', ammo: 'ap' },
-      { id: 'o-3', unit: 'b-102a', type: 'overwatch', sector: [60, 120] },
+      { id: 'o-3', unit: 'b-103', type: 'overwatch', sector: [60, 120] },
       { id: 'o-4', unit: 'b-102a', type: 'conceal' },
       { id: 'o-5', unit: 'b-901', type: 'supply', targets: ['b-101', 'b-102a'] },
       {
@@ -168,7 +186,7 @@ export function sampleOrders() {
         abort_if_warning: true,
       },
       { id: 'o-7', unit: 'b-201', type: 'posture', value: 'combat' },
-      { id: 'o-8', unit: 'b-101', type: 'guide' },
+      { id: 'o-8', unit: 'b-hq', type: 'guide' },
       { id: 'o-9', unit: 'b-801', type: 'abort', order_id: 'ind-12' },
     ],
   };

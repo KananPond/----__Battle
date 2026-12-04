@@ -48,7 +48,7 @@ function plan(state) {
   for (const src of suppliers) {
     const targets = units
       .filter((u) => u !== src && isAdjacent(src.pos, u.pos) && needsAmmo(u) && !supplied.has(u.id))
-      .slice(0, src.supply?.ap !== undefined && src.kind?.includes('hq') ? 1 : 3)
+      .slice(0, src.supply_max_targets ?? 1)
       .map((u) => u.id);
     if (targets.length === 0) continue;
     targets.forEach((t) => supplied.add(t));

@@ -17,3 +17,6 @@ export const STACK_LIMIT = 3;
 
 /** 步兵班满编人数（R-2.3.1）。 */
 export const SQUAD_FULL_STRENGTH = 6;
+
+/** 补给车一次最多补几个单位（R-4.7.1：营部 1 个、补给车 3 个）。 */
+export const MAX_SUPPLY_TARGETS = 3;

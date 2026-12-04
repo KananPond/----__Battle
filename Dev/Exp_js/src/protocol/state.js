@@ -20,7 +20,7 @@ import {
   enumHint,
 } from './enums.js';
 import { ERR, Errors, check, isPlainObject, isInt } from './errors.js';
-import { PROTOCOL_VERSION, GRID, SQUAD_FULL_STRENGTH } from './version.js';
+import { PROTOCOL_VERSION, GRID, SQUAD_FULL_STRENGTH, MAX_SUPPLY_TARGETS } from './version.js';
 import { inBounds, fmt } from './hex.js';
 
 /** 压制值上限。R-2.4 标【待标定】，暂按归一的 0~1 处理。 */
@@ -28,7 +28,7 @@ export const SUPPRESSION_MAX = 1;
 
 /** 步兵形态对应的人数区间（R-2.3.1）。 */
 const STRENGTH_BY_FORM = Object.freeze({
-  squad: [1, SQUAD_FULL_STRENGTH],
+  squad: [5, SQUAD_FULL_STRENGTH],
   team: [2, 3],
   straggler: [1, 1],
 });
@@ -118,8 +118,35 @@ function validateUnits(units, errs, grid) {
     validateForm(u, p, errs);
     validateAmmo(u.ammo, `${p}.ammo`, errs, false);
     validateAmmo(u.supply, `${p}.supply`, errs, true);
+    validateSupplyCap(u, p, errs);
     validatePending(u.pending, `${p}.pending`, errs);
   });
+}
+
+/**
+ * 补给源每回合可补几个单位（R-4.7.1：营部 1 个、补给车 3 个）。
+ *
+ * 引擎必须显式给出，别让协议层去猜 `kind` 命名——猜错就是把规则判错。
+ */
+function validateSupplyCap(u, p, errs) {
+  const hasPool = u.supply !== undefined;
+  if (u.supply_max_targets === undefined) {
+    if (hasPool) {
+      errs.add(ERR.MISSING, `${p}.supply_max_targets`, '有 supply 池就必须给 supply_max_targets（营部 1、补给车 3，R-4.7.1）');
+    }
+    return;
+  }
+  if (!isInt(u.supply_max_targets) || u.supply_max_targets < 1 || u.supply_max_targets > MAX_SUPPLY_TARGETS) {
+    errs.add(
+      ERR.RANGE,
+      `${p}.supply_max_targets`,
+      `supply_max_targets 必须是 1~${MAX_SUPPLY_TARGETS} 的整数（R-4.7.1）`,
+    );
+    return;
+  }
+  if (!hasPool) {
+    errs.add(ERR.INCONSISTENT, `${p}.supply_max_targets`, '没有 supply 池的单位不应带 supply_max_targets');
+  }
 }
 
 /** 步兵的 form / strength / parent 三者必须自洽（R-2.3）。 */

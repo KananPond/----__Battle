@@ -47,11 +47,13 @@ test/                    41 个测试
 | 约定 | 说明 |
 |---|---|
 | `pos` 一律 `[col, row]` | 全协议统一，不再有 `target_hex` 那种另一套写法 |
-| 步兵三形态 | `form` + `strength` + `parent` 三者必须自洽：squad 1–6、team 2–3、straggler 1；非 squad 必须带 `parent` |
+| 步兵三形态 | `form` + `strength` + `parent` 三者必须自洽：squad 5–6、team 2–3、straggler 1；非 squad 必须带 `parent` |
 | 三级可见性 | `confidence` 与 `stale` 必须一致：`last_known` ⇔ `stale=true` |
 | 命令 id | 可选；引擎缺省生成 `<unit>-<turn>-<index>` 并在 `pending` / `rejections` 回传 |
 | 路径 | 必须从单位当前位置起步、逐格相邻；跳格直接 `NOT_ADJACENT` |
-| 补给 | 只有带 `supply` 池的单位能下 `supply`；目标必须相邻，最多 3 个 |
+| 主行动互斥 | 一个单位每回合只能有一项主行动（move / fire / overwatch / guide / air_strike / conceal / supply / indirect_fire）；`posture` 与 `abort` 不占名额 |
+| 单位级禁令 | `straggler` 不接受任何命令（R-2.3.7）；`rout` 不接受任何新命令（R-3.5.2） |
+| 补给 | 只有带 `supply` 池的单位能下 `supply`；目标必须相邻；上限由 `supply_max_targets` 给出（营部 1、补给车 3） |
 | 拒绝码 | `FF-BLOCKED` / `NO_LOS` / `OUT_OF_RANGE` / `INSUFFICIENT_AMMO` / `INVALID_PATH` / `STACK_FULL` / `C2_DELAYED` / `UNIT_DESTROYED` |
 
 六角格几何与地图管线一致（`tools/atlas_build.py` 的 `hex_m`）：平顶、奇数列向北偏半格。这点搞错的话，路径校验会把所有合法的斜向移动判成跳跃。
